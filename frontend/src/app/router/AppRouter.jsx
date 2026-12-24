@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom';
 import { AdminUsersPage } from '@/pages/admin-users';
 import { AnswerWindowPage } from '@/pages/answer-window';
 import { DashboardPage } from '@/pages/dashboard';
+import { DdTypeReviewPage } from '@/pages/dd-type-review';
 import { DdTypesPage } from '@/pages/dd-types';
 import { LoginPage } from '@/pages/login';
 import { NotFoundPage } from '@/pages/not-found';
@@ -35,6 +36,7 @@ export const AppRouter = () => (
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/questions" element={<QuestionsPage />} />
         <Route path="/dd-types" element={<DdTypesPage />} />
+        <Route path="/dd-types/:code/review" element={<DdTypeReviewPage />} />
         <Route path="/vector-stores" element={<VectorStoresPage />} />
         <Route element={<RequireAuth adminOnly />}>
           <Route path="/admin/users" element={<AdminUsersPage />} />

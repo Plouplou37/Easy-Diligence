@@ -278,9 +278,11 @@ Each README gives the commands in order. Nothing is deployed without
 
 ## Features
 
-- **Questionnaires**: created and edited in the interface, or imported from a
-  JSON file (see [`examples/`](examples/)). Each question can carry a "where
-  to look" instruction that is passed to the model.
+- **Questionnaires**: created and edited in the interface, imported from a
+  JSON file (see [`examples/`](examples/)), or read by the AI from any
+  document as received (PDF, scans included, Word, Excel, CSV), then compared
+  with that document on a review page before validation. Each question can
+  carry a "where to look" instruction that is passed to the model.
 - **Answering engine**: one call per question with two tools, search in the
   documents (OpenAI vector stores) and web search. The run can be paused and
   resumed.

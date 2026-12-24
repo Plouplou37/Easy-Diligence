@@ -1058,6 +1058,41 @@ Format your answers like a professional analyst responding to specific due dilig
                         parts.append(c["text"])
         return "".join(parts)
 
+    def generate_structured(
+        self,
+        instructions: str,
+        content: list[dict[str, Any]],
+        name: str,
+        schema: dict[str, Any],
+        max_output_tokens: int,
+    ) -> Any:
+        """One request whose answer is JSON following `schema` (Structured
+        Outputs), parsed. Used by the AI import of questionnaires
+        (services/questionnaire_reader.py)."""
+        request_params: dict[str, Any] = {
+            "model": self.model,
+            "instructions": instructions,
+            "input": [{"role": "user", "content": content}],
+            "text": {
+                "format": {"type": "json_schema", "name": name, "schema": schema, "strict": True}
+            },
+        }
+        self._apply_model_params(
+            request_params, temperature=0.0, max_output_tokens=max_output_tokens
+        )
+        response = self.client.responses.create(**request_params)
+        response_dict = response.model_dump()
+        status = response_dict.get("status")
+        if status not in (None, "completed"):
+            raise ResponseError(f"The response did not complete (status: {status})")
+        text = self.extract_output_text(response_dict)
+        if not text:
+            raise ResponseError("The response has no text")
+        try:
+            return json.loads(text)
+        except json.JSONDecodeError as error:
+            raise ResponseError("The response is not valid JSON") from error
+
     def generate_summary(
         self,
         system_prompt: str,

@@ -47,6 +47,8 @@ dependencies = [
     "openpyxl>=3.1.5",
     # Command line (app/cli.py)
     "typer>=0.12",
+    "pypdf>=6.0",
+    "python-docx>=1.2",
 ]
 
 # Installed by `uv sync`, left out of the Docker image by `uv sync --no-dev`.
