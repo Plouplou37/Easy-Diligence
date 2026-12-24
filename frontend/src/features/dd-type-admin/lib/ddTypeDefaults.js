@@ -44,3 +44,6 @@ export const nameFromFile = filename =>
     .replace(/\b\w/g, letter => letter.toUpperCase());
 
 export const IMPORT_EXTENSIONS = ['.xlsx', '.xls', '.csv', '.json'];
+
+// What the AI import reads (services/questionnaire_reader.py).
+export const AI_IMPORT_EXTENSIONS = ['.pdf', '.docx', '.xlsx', '.csv', '.txt', '.md'];

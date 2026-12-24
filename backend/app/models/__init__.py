@@ -1,6 +1,7 @@
 from .answer import DDAnswer
 from .answer_history import DDAnswerHistory
 from .company import Company
+from .dd_type_source import DDTypeSource
 from .dd_types import DDType as DDTypeModel
 from .execution import DDExecution, ExecutionStatus
 from .message import DDMessage
@@ -13,6 +14,7 @@ from .vector_store import SessionVectorStore, VectorStore
 
 __all__ = [
     "DDTypeModel",
+    "DDTypeSource",
     "Company",
     "DDSession",
     "DDSection",

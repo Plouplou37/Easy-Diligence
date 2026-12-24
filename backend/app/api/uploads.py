@@ -19,6 +19,9 @@ _CHUNK_SIZE = 1024 * 1024
 # Formats the questionnaire parser reads (services/file_parser.py).
 QUESTIONNAIRE_EXTENSIONS = ("xlsx", "xls", "csv", "json")
 
+# Formats the AI import reads (services/questionnaire_reader.py).
+AI_QUESTIONNAIRE_EXTENSIONS = ("pdf", "docx", "xlsx", "csv", "txt", "md")
+
 
 def file_extension(filename: str | None) -> str:
     """'Report.PDF' -> 'pdf'; '' when there is none."""

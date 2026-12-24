@@ -746,6 +746,7 @@ Questionnaire files kept locally go in `questionnaires/`, which git ignores.
 - The Excel or CSV file has two columns, section then question, with a
   header row; the section is written only on its first row.
 - `POST /dd-types/import` **always** creates a new DD type.
+- A questionnaire in any other layout goes through the AI import below.
 
 ### Section and question codes
 
@@ -770,6 +771,31 @@ Questionnaire files kept locally go in `questionnaires/`, which git ignores.
   PDF export, and by `scripts/update_questionnaire.py` for alignment. All
   three also read the old form, `A.01-_96323997` (reference, timestamp and
   random number).
+
+### AI import of any document
+
+`services/questionnaire_reader.py`, `POST /dd-types/import-ai`: the
+questionnaires external companies send do not follow our template. The model
+reads the document (PDF, Word, Excel, CSV, text) and returns its sections and
+questions in Structured Outputs (a strict JSON schema), each question copied
+word for word with its own reference and where it starts: a page of the PDF,
+or a block of the other formats (a paragraph, a table row, a sheet row).
+
+- **Slices**: 8 pages of a PDF, sent as the PDF itself so that scans and tables
+  are read too, or about 24,000 characters of blocks per request, 4 requests at
+  a time, each tried twice. A section cut by a slice comes back with
+  `continues_previous` and is joined to the one before.
+- **Checks**, by the code, never by the model: each question is looked for in
+  the document's own text (pypdf for a PDF, python-docx for Word), word for
+  word after normalisation (`exact`), then by the share of its words found in
+  one place (`close`, 80% or more), otherwise `missing`. A PDF without a text
+  layer gives `unchecked`. Lines ending with "?" that match no question are
+  kept as possibly missed.
+- **The result** goes through the same path as a file import (`assign_codes`,
+  `add_structure`), as a draft. `dd_type_sources` keeps the file, its blocks,
+  the links (by question id) and the possibly missed lines, for the review page
+  (`GET /dd-types/{code}/source`, and `/source/file` for the file itself). A
+  question added later has no link; deleting the DD type deletes its document.
 
 ### Scripts
 

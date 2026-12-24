@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+### Questionnaires read from any document, and a page to compare them with it
+
+- **"Read any document with AI"** in the window that creates a
+  questionnaire: a questionnaire as received from an external company, a
+  PDF (scans included), a Word document, an Excel or CSV file in any layout,
+  or a text file. The model copies every question word for word, with the
+  document's own numbering kept as its code, grouped in the document's
+  sections (`services/questionnaire_reader.py`, `POST /dd-types/import-ai`).
+  A long document is read by slices of pages, in parallel, and a section cut
+  by a slice is put back together.
+- Every question found is **checked against the document's own text**:
+  found word for word, nearly (small differences), or not found ("To check").
+  A scanned PDF has no text to check against: its questions are marked "Not
+  checked". The lines of the document that read like a question but match
+  none are listed as "possibly missed".
+- **The questionnaire stays a draft**, and the document is kept
+  (`dd_type_sources`, migration 0005) for a new page, **Compare with the
+  document** (`/dd-types/<code>/review`): the document on the left (the PDF
+  itself, or the text of the other formats block by block), the questions
+  found on the right with how each was checked. Clicking a question shows
+  its page or block; clicking a place in the document shows its questions.
+  The page opens right after the import, and from the "Compare" button of
+  the questionnaires list.
+
 ### Demo data, and a README for visitors
 
 - `make demo` loads a complete made-up due diligence into the application:

@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import {
   CheckCircleIcon,
+  DocumentMagnifyingGlassIcon,
   EyeIcon,
   EyeSlashIcon,
   ListBulletIcon,
@@ -127,6 +128,16 @@ export const DdTypesTable = ({ ddTypes, counts = {}, onEdit, onToggleActive, onD
                     >
                       Questions
                     </Button>
+                    {ddType.has_source && (
+                      <Button
+                        variant="ghost"
+                        size="lg"
+                        icon={DocumentMagnifyingGlassIcon}
+                        onClick={() => navigate(`/dd-types/${ddType.code}/review`)}
+                        title="Compare its questions with the document they were read from"
+                        aria-label={`Compare ${ddType.name} with its document`}
+                      />
+                    )}
                     {canModify ? (
                       <>
                         <Button

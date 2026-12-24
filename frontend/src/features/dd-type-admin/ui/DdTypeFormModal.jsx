@@ -1,8 +1,13 @@
 import { useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { ArrowUpTrayIcon, DocumentTextIcon, PencilSquareIcon } from '@heroicons/react/24/outline';
+import {
+  ArrowUpTrayIcon,
+  DocumentTextIcon,
+  PencilSquareIcon,
+  SparklesIcon,
+} from '@heroicons/react/24/outline';
 import { AiBadge, Button, FieldLabel, Input, Modal, modalStyles } from '@/shared/ui';
-import { IMPORT_EXTENSIONS, nameFromFile } from '../lib/ddTypeDefaults';
+import { AI_IMPORT_EXTENSIONS, IMPORT_EXTENSIONS, nameFromFile } from '../lib/ddTypeDefaults';
 
 const MODES = [
   {
@@ -15,9 +20,19 @@ const MODES = [
     id: 'import',
     icon: ArrowUpTrayIcon,
     title: 'Import a file',
-    text: 'Excel, CSV or JSON: its sections and questions are read from it.',
+    text: 'Excel, CSV or JSON in our template: its sections and questions are read from it.',
+  },
+  {
+    id: 'ai',
+    icon: SparklesIcon,
+    title: 'Read any document with AI',
+    text: 'A questionnaire as received: PDF (scans included), Word, Excel or CSV, in any layout. You then compare the questions found with the document before validating.',
+    wide: true,
   },
 ];
+
+const extensionsFor = mode => (mode === 'ai' ? AI_IMPORT_EXTENSIONS : IMPORT_EXTENSIONS);
+const extensionOf = filename => `.${filename.split('.').pop().toLowerCase()}`;
 
 // The JSON shape services/file_parser.py reads.
 const JSON_EXAMPLE = `[
@@ -86,14 +101,21 @@ export const DdTypeFormModal = ({ ddType, onSave, onClose }) => {
   const [description, setDescription] = useState(ddType?.description || '');
   const [file, setFile] = useState(null);
   const [saving, setSaving] = useState(false);
-  const importing = isNew && mode === 'import';
+  const withAi = isNew && mode === 'ai';
+  const importing = isNew && (mode === 'import' || withAi);
+  const extensions = extensionsFor(mode);
+
+  const chooseMode = id => {
+    setMode(id);
+    // A file chosen for the other kind of import may not fit this one.
+    if (file && !extensionsFor(id).includes(extensionOf(file.name))) setFile(null);
+  };
 
   const chooseFile = event => {
     const chosen = event.target.files[0];
     if (!chosen) return;
-    const extension = `.${chosen.name.split('.').pop().toLowerCase()}`;
-    if (!IMPORT_EXTENSIONS.includes(extension)) {
-      toast.error(`Please choose an Excel, CSV or JSON file (${IMPORT_EXTENSIONS.join(', ')})`);
+    if (!extensions.includes(extensionOf(chosen.name))) {
+      toast.error(`Please choose one of these files: ${extensions.join(', ')}`);
       event.target.value = '';
       return;
     }
@@ -104,13 +126,14 @@ export const DdTypeFormModal = ({ ddType, onSave, onClose }) => {
   const submit = async event => {
     event.preventDefault();
     setSaving(true);
-    const saved = await onSave({ name, description, file: importing ? file : null });
+    const saved = await onSave({ name, description, file: importing ? file : null, ai: withAi });
     setSaving(false);
     if (saved) onClose();
   };
 
   let submitLabel = 'Save changes';
   if (isNew) submitLabel = importing ? 'Import questionnaire' : 'Create questionnaire';
+  if (withAi) submitLabel = saving ? 'Reading the document…' : 'Read with AI';
   // The steps are numbered only for a new questionnaire; the file comes before
   // the name, which is guessed from it.
   const detailsStep = isNew ? (importing ? 3 : 2) : null;
@@ -128,12 +151,14 @@ export const DdTypeFormModal = ({ ddType, onSave, onClose }) => {
             <fieldset>
               <Step number={1}>How to start</Step>
               <div className="grid gap-3 sm:grid-cols-2">
-                {MODES.map(({ id, icon: Icon, title, text }) => {
+                {MODES.map(({ id, icon: Icon, title, text, wide }) => {
                   const checked = mode === id;
                   return (
                     <label
                       key={id}
                       className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3.5 transition-colors ${
+                        wide ? 'sm:col-span-2' : ''
+                      } ${
                         checked
                           ? 'border-primary bg-primary-dark'
                           : 'border-border-hover bg-surface-bg hover:border-content-muted'
@@ -144,7 +169,7 @@ export const DdTypeFormModal = ({ ddType, onSave, onClose }) => {
                         name="dd-type-mode"
                         value={id}
                         checked={checked}
-                        onChange={() => setMode(id)}
+                        onChange={() => chooseMode(id)}
                         className="mt-1"
                       />
                       <span className="min-w-0">
@@ -167,7 +192,7 @@ export const DdTypeFormModal = ({ ddType, onSave, onClose }) => {
               <input
                 ref={fileInput}
                 type="file"
-                accept={IMPORT_EXTENSIONS.join(',')}
+                accept={extensions.join(',')}
                 onChange={chooseFile}
                 className="hidden"
                 tabIndex={-1}
@@ -194,7 +219,9 @@ export const DdTypeFormModal = ({ ddType, onSave, onClose }) => {
               ) : (
                 <div className="rounded-lg border-2 border-dashed border-border-hover px-4 py-6 text-center">
                   <p className="text-sm text-content-secondary">
-                    Excel (.xlsx, .xls), CSV (.csv) or JSON (.json)
+                    {withAi
+                      ? 'PDF, Word (.docx), Excel (.xlsx), CSV, or text (.txt, .md)'
+                      : 'Excel (.xlsx, .xls), CSV (.csv) or JSON (.json)'}
                   </p>
                   <Button
                     type="button"
@@ -207,7 +234,15 @@ export const DdTypeFormModal = ({ ddType, onSave, onClose }) => {
                   </Button>
                 </div>
               )}
-              <FormatGuide />
+              {withAi ? (
+                <p className="form-surface px-4 py-3 text-sm text-content-secondary">
+                  The AI copies every question word for word, with the numbering of the document,
+                  and the questionnaire stays a draft: you then compare it with the document, page
+                  by page, and fix it before validating. A long document takes a minute or two.
+                </p>
+              ) : (
+                <FormatGuide />
+              )}
             </fieldset>
           )}
 

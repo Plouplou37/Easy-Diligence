@@ -3,10 +3,12 @@
 from datetime import datetime
 from typing import TYPE_CHECKING, Optional
 
-from sqlalchemy import Text
-from sqlmodel import Field, Relationship
+from sqlalchemy import Text, exists
+from sqlalchemy.orm import object_session
+from sqlmodel import Field, Relationship, col
 
 from app.models.base import SQLModel, defaulted_field, timestamp_field
+from app.models.dd_type_source import DDTypeSource, ImportReview
 
 if TYPE_CHECKING:
     from app.models.execution import DDExecution
@@ -48,6 +50,21 @@ class DDType(DDTypeBase, table=True):
     )
     executions: list["DDExecution"] = Relationship(back_populates="dd_type")
     creator: Optional["User"] = Relationship()
+    # The document the AI import read it from (models/dd_type_source.py).
+    source: Optional["DDTypeSource"] = Relationship(
+        back_populates="dd_type",
+        sa_relationship_kwargs={"cascade": "all, delete-orphan", "uselist": False},
+    )
+
+    @property
+    def has_source(self) -> bool:
+        """Whether the AI import kept the document it was read from. Asked of the
+        database, so that a list of DD types does not load the documents."""
+        session = object_session(self)
+        if session is None or self.id is None:
+            return False
+        query = exists().where(col(DDTypeSource.dd_type_id) == self.id)
+        return bool(session.query(query).scalar())
 
 
 class DDTypeCreate(DDTypeBase):
@@ -73,3 +90,10 @@ class DDTypeResponse(DDTypeBase):
     created_by: int | None = None
     created_at: datetime
     updated_at: datetime
+    has_source: bool = False  # the review page compares it with its document
+
+
+class DDTypeImportResponse(DDTypeResponse):
+    """A DD type read from a document by the AI, and how its questions were checked."""
+
+    review: ImportReview

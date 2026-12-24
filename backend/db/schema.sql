@@ -507,5 +507,27 @@ ALTER TABLE dd_executions ADD COLUMN running_since TIMESTAMP WITH TIME ZONE;
 
 UPDATE alembic_version SET version_num='0004' WHERE alembic_version.version_num = '0003';
 
+-- Running upgrade 0004 -> 0005
+
+CREATE TABLE dd_type_sources (
+    id SERIAL NOT NULL, 
+    dd_type_id INTEGER NOT NULL, 
+    filename VARCHAR(255) NOT NULL, 
+    content_type VARCHAR(100) NOT NULL, 
+    kind VARCHAR(10) NOT NULL, 
+    content BYTEA NOT NULL, 
+    page_count INTEGER, 
+    blocks JSONB, 
+    links JSONB, 
+    unmatched JSONB, 
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL, 
+    CONSTRAINT pk_dd_type_sources PRIMARY KEY (id), 
+    CONSTRAINT fk_dd_type_sources_dd_type_id_dd_types FOREIGN KEY(dd_type_id) REFERENCES dd_types (id)
+);
+
+CREATE UNIQUE INDEX ix_dd_type_sources_dd_type_id ON dd_type_sources (dd_type_id);
+
+UPDATE alembic_version SET version_num='0005' WHERE alembic_version.version_num = '0004';
+
 COMMIT;
 
