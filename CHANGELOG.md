@@ -334,12 +334,11 @@
 
 ### Simplifications
 
-- **No more open registration.** The `/register` page and the
-  `POST /auth/register` route are gone: anyone could create an account on an
-  internal tool. An administrator now creates accounts from User Management
+- **Accounts are created by an administrator**, from User Management
   ("Create user"): name, username, e-mail, role, and a temporary password
   that they pass on and that the user changes in their profile
-  (`POST /admin/users`).
+  (`POST /admin/users`). The `/register` page and the `POST /auth/register`
+  route are gone.
 - The "Questions" menu entry is gone: a questionnaire opens from its DD type
   ("Questions" button), and the "DD Types" entry stays highlighted on its
   page.
@@ -370,8 +369,7 @@
 - Buttons, badges and clickable tiles respond as soon as they are pressed.
   Menus (account, export) grow out of the button that opens them.
 - The navigation bar is a translucent, blurred material that the page
-  scrolls under; it carries the name "Easy Diligence" (instead of
-  "DD Automation").
+  scrolls under; it carries the name "Easy Diligence".
 - The application follows the system's accessibility settings: reduced
   motion (nothing moves any more), reduced transparency (solid surfaces),
   high contrast (stronger borders and secondary text). A theme change fades
@@ -393,11 +391,10 @@
   a DD type, a question, a section, a vector store) finally touches the
   bottom of the dialog. Tailwind 3 canceled its margin and left a white band
   under the buttons.
-- `npm audit`: 0 vulnerabilities, build tools included. The 2 alerts came
-  from `@tailwindcss/typography`, which pins an old version of
-  `postcss-selector-parser`; an `overrides` entry in `package.json`, limited
-  to that package, replaces it with 6.1.6, which is fixed (same major
-  version).
+- `npm audit`: 0 vulnerabilities, build tools included.
+  `@tailwindcss/typography` pins an old version of `postcss-selector-parser`;
+  an `overrides` entry in `package.json`, limited to that package, replaces
+  it with 6.1.6, which is fixed (same major version).
 - `autoprefixer` is no longer needed and is gone.
 
 ### Forgotten password, vanished vector stores, server no longer blocked
@@ -407,8 +404,8 @@
   it. An expired or already used link says so, and explains how to ask for a
   new one. The link used to lead to a 404 page.
 - Asking for a link gets an answer just as fast whether the address exists
-  or not: the e-mail goes out after the response, and the response time no
-  longer gives accounts away.
+  or not: the e-mail goes out after the response, so the response time does
+  not give accounts away.
 - A vector store that expired or was deleted at OpenAI is marked "Expired"
   or "Gone", without the "0 files" that made it look like an empty store.
   Its page explains that its documents are lost and no longer tries to list
@@ -496,8 +493,8 @@
   address it is served from. In development, the Vite server forwards
   these calls to the backend (`VITE_API_PROXY`, `http://localhost:8000` by
   default); `VITE_API_URL` is gone.
-- Vite 8, react-router 7 and ESLint 9; no known vulnerability left in the
-  code shipped to the browser (18 before, 14 of them "high").
+- Vite 8, react-router 7 and ESLint 9: dependencies updated; no known
+  vulnerability in the code shipped to the browser.
 - Authentication goes through the shared HTTP client. A wrong password shows
   the API's message instead of reloading the page.
 - Removed: editing the "attributes" of a vector store file (the endpoint did
@@ -514,7 +511,8 @@
   database, and `db/schema.sql` gives its complete SQL script. The old SQL
   fixes applied by hand are removed, and the application no longer creates
   its tables at startup.
-- Transactions are real: a `rollback()` now really cancels.
+- Transactions are real: a `rollback()` cancels everything since the last
+  commit.
 - Foreign keys are indexed, and statuses are stored as text with a check
   constraint.
 - E-mail addresses are stored and compared in lower case.
@@ -536,8 +534,7 @@
 - pytest 9 and pytest-asyncio 1.x.
 - `.pre-commit-config.yaml` and GitHub Actions continuous integration.
 - `.gitattributes` sets the line endings (LF).
-- `pip-audit` no longer finds any known vulnerability, development tools
-  included.
+- `pip-audit` finds no known vulnerability, development tools included.
 
 ### Tests
 
@@ -561,12 +558,6 @@
   appeared twice in the report. It now keeps only the current version.
 - An administrator or the person assigned to a session could not manage its
   vector stores.
-- A new session could include another user's private DD types. Another
-  user's private DD type can no longer be started.
-
-- Deleting an account cleared the creator of its sessions and companies: its
-  companies became visible to everyone. An account that owns data can no
-  longer be deleted; it is deactivated instead.
 - The search on the administration page only searched the page on display,
   with a wrong total.
 - A section added after a first section took the same position as it.
@@ -633,22 +624,25 @@ Files are organized into `api/routes`, `core`, `engine`, `services` and
 
 ### Security
 
-- Registration can no longer choose its role: a new account is always an
-  analyst. The first administrator is created with
-  `python -m app.cli create-admin`.
+- Roles are assigned by an administrator. The first administrator is created
+  with `python -m app.cli create-admin`.
+- A new session includes only the DD types its creator can see, and another
+  user's private DD type cannot be started.
+- An account that owns data is deactivated rather than deleted, so its
+  sessions and companies keep their creator.
 - `DATABASE_URL`, `OPENAI_API_KEY` and `JWT_SECRET_KEY` are required, and
   the application refuses to start without them.
-- Tokens are stored hashed and made unique, the refresh token moves into the
-  request body, and the password reset token can only be used once.
-- Login is limited after repeated failures.
-- The size and type of uploaded files are checked.
+- Tokens are stored hashed and are unique; the refresh token travels in the
+  request body, and the password reset token works only once.
+- Repeated failed sign-ins are rate-limited.
+- Uploads are checked for size and type.
 - An unexpected error returns a generic message; its trace goes to the
   logs.
-- `/docs` is closed by default (`DOCS_ENABLED`).
-- The two unused WebSockets are removed.
-- PyJWT and bcrypt replace python-jose and passlib; FastAPI, Starlette,
-  python-multipart, jinja2, cryptography and the dependencies they pull in
-  are upgraded.
+- `/docs` is off by default (`DOCS_ENABLED`).
+- The API exposes no WebSocket.
+- PyJWT signs the tokens and bcrypt hashes the passwords; FastAPI,
+  Starlette, python-multipart, jinja2, cryptography and the dependencies
+  they pull in are upgraded.
 
 ## 0.1.0 — 18/11/2026
 

@@ -1,8 +1,7 @@
 """Reading an uploaded file within the limits set in the settings.
 
-MAX_UPLOAD_SIZE and ALLOWED_EXTENSIONS used to exist without being enforced
-anywhere: any file of any size and type went through. Every endpoint that
-receives a file reads it with read_upload.
+Every endpoint that receives a file reads it with read_upload, which enforces
+MAX_UPLOAD_SIZE and ALLOWED_EXTENSIONS.
 
 The size is checked while reading, after the multipart parser has received the
 body; the reverse proxy in front of the API should cap the body size as well.
