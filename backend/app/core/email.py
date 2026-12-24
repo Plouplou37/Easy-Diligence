@@ -90,7 +90,7 @@ class EmailService:
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Password Reset - Due Diligence Automation</title>
+    <title>Password Reset - Easy Diligence</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -140,13 +140,13 @@ class EmailService:
 <body>
     <div class="header">
         <h1>🔐 Password Reset Request</h1>
-        <p>Due Diligence Automation Platform</p>
+        <p>Easy Diligence Platform</p>
     </div>
 
     <div class="content">
         <h2>Hello{% if user_name %} {{ user_name }}{% endif %}!</h2>
 
-        <p>We received a request to reset your password for your Due Diligence Automation account.</p>
+        <p>We received a request to reset your password for your Easy Diligence account.</p>
 
         <p>Click the button below to reset your password:</p>
 
@@ -167,12 +167,12 @@ class EmailService:
         <p>If you have any questions or need assistance, please contact our support team.</p>
 
         <p>Best regards,<br>
-        <strong>Due Diligence Automation Team</strong></p>
+        <strong>Easy Diligence Team</strong></p>
     </div>
 
     <div class="footer">
         <p>This is an automated message. Please do not reply to this email.</p>
-        <p>© 2025 Due Diligence Automation Platform. All rights reserved.</p>
+        <p>© 2025 Easy Diligence Platform. All rights reserved.</p>
     </div>
 </body>
 </html>
@@ -180,11 +180,11 @@ class EmailService:
 
         # Text template (fallback)
         text_template = Template("""
-Password Reset Request - Due Diligence Automation
+Password Reset Request - Easy Diligence
 
 Hello{% if user_name %} {{ user_name }}{% endif %}!
 
-We received a request to reset your password for your Due Diligence Automation account.
+We received a request to reset your password for your Easy Diligence account.
 
 To reset your password, please visit the following link:
 {{ reset_link }}
@@ -197,11 +197,11 @@ IMPORTANT SECURITY INFORMATION:
 If you have any questions or need assistance, please contact our support team.
 
 Best regards,
-Due Diligence Automation Team
+Easy Diligence Team
 
 ---
 This is an automated message. Please do not reply to this email.
-© 2025 Due Diligence Automation Platform. All rights reserved.
+© 2025 Easy Diligence Platform. All rights reserved.
         """)
 
         html_content = html_template.render(reset_link=reset_link, user_name=user_name)
@@ -210,7 +210,7 @@ This is an automated message. Please do not reply to this email.
 
         return await self.send_email(
             to_email=to_email,
-            subject="🔐 Password Reset Request - Due Diligence Automation",
+            subject="🔐 Password Reset Request - Easy Diligence",
             html_content=html_content,
             text_content=text_content,
         )

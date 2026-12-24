@@ -191,9 +191,9 @@ of two clouds:
   accept a filter, wrap the column in `col()`:
   `.filter(col(User.id) == user_id)`.
 - **Real transactions**: nothing is written before `commit()`, and
-  `rollback()` undoes everything since the last commit. The original MySQL
-  database forced autocommit at the driver level, so rollbacks had no
-  effect.
+  `rollback()` undoes everything since the last commit. Autocommit stays off
+  at the driver level: with it on, every statement would be kept at once and
+  a rollback would have no effect.
 - **E-mail addresses**: stored and compared in lower case
   (`models/user.py`, `Email` type). PostgreSQL compares text
   case-sensitively.
@@ -516,15 +516,15 @@ degraded, but not broken.
   - **Deleting an account** (`services/users.py`) is possible only if it
     owns nothing: no session (created or assigned), and no company, DD type,
     vector store, edited answer or synthesis. Otherwise, it is deactivated.
-    Deletion used to clear these links, and a company with no creator is
-    shared with everyone.
+    Clearing these links instead would leave a company with no creator,
+    which is shared with everyone.
 - **A single authentication dependency**: `api/deps.py`
   (`get_current_active_user`, alias `get_current_user`, and
   `get_current_admin_user`). It is the only place where a token is decoded,
   and where an inactive account is refused.
 - **Tokens** (`core/security.py`):
   - each token carries a random `jti`. Without it, two tokens issued in the
-    same second were identical;
+    same second would be identical;
   - `user_sessions` stores only their SHA-256;
   - the refresh token goes in the body of `POST /auth/refresh`, never in the
     URL, and it is replaced on every use;

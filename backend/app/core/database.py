@@ -1,9 +1,8 @@
 """Engine and sessions.
 
 Transactions are real: nothing is written until the session commits, and a
-rollback undoes everything since the last commit. (The MySQL era forced
-autocommit at the driver level, so every statement was kept at once and
-rollbacks did nothing.)
+rollback undoes everything since the last commit. (Autocommit stays off at
+the driver level.)
 
 The schema is not created here: Alembic owns it (`uv run alembic upgrade head`).
 """
